@@ -85,6 +85,9 @@ jacocoTestReport {
 
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
+    // Golden-file baselines (src/test/resources/golden): GOLDEN_UPDATE=true rewrites them. Declared as an
+    // input so Gradle does not report the test task UP-TO-DATE when only this variable changes.
+    inputs.property('goldenUpdate', providers.environmentVariable('GOLDEN_UPDATE').orElse('false'))
 
     testLogging {
         exceptionFormat = 'full'
