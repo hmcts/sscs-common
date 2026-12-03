@@ -35,15 +35,17 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import uk.gov.hmcts.reform.sscs.ccd.callback.Callback;
 import uk.gov.hmcts.reform.sscs.ccd.domain.*;
 
 @Slf4j
-@ExtendWith(SpringExtension.class)
+// Boot 4 removed the test listener that initialised @Mock fields under SpringExtension; no Spring context is
+// needed here, so Mockito's own extension initialises them.
+@ExtendWith(MockitoExtension.class)
 public class SscsCaseCallbackDeserializerTest {
 
     private ObjectMapper mapper;

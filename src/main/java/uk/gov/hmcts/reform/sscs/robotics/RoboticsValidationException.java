@@ -5,7 +5,7 @@ import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
-@ResponseStatus(value = HttpStatus.UNPROCESSABLE_ENTITY,
+@ResponseStatus(value = HttpStatus.UNPROCESSABLE_CONTENT,
         reason = "Invalid robotics validation")
 public class RoboticsValidationException extends RuntimeException {
 

@@ -13,13 +13,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.retry.annotation.EnableRetry;
 import org.springframework.retry.backoff.FixedBackOffPolicy;
 import org.springframework.retry.support.RetryTemplate;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import uk.gov.hmcts.reform.ccd.client.CoreCaseDataApi;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
@@ -51,8 +51,14 @@ public class SearchCcdCaseServiceSpringTest {
     @Autowired
     private SearchCcdCaseService searchCcdCaseService;
 
-    @Autowired
+   @MockitoBean
     private CcdClient ccdClient;
+    @MockitoBean
+    private CcdRequestDetails ccdRequestDetails;
+    @MockitoBean
+    private CoreCaseDataApi coreCaseDataApi;
+    @MockitoBean
+    private ReadCcdCaseService readCcdCaseService;
 
     @Configuration
     @EnableRetry
@@ -73,15 +79,6 @@ public class SearchCcdCaseServiceSpringTest {
         public SscsCcdConvertService sscsCcdConvertService() {
             return new SscsCcdConvertService();
         }
-
-        @MockBean
-        public CcdRequestDetails ccdRequestDetails;
-        @MockBean
-        public CoreCaseDataApi coreCaseDataApi;
-        @MockBean
-        public CcdClient ccdClient;
-        @MockBean
-        public ReadCcdCaseService readCcdCaseService;
 
         @Bean
         public SearchCcdCaseService searchCcdCaseService(
