@@ -15,7 +15,7 @@
     "SORT_PROPERTIES_ALPHABETICALLY" : false
   },
   "propertyNamingStrategy" : "none",
-  "registeredModuleIds" : [ "com.fasterxml.jackson.datatype.jdk8.Jdk8Module", "jackson-datatype-jsr310" ],
+  "registeredModuleIds" : [ "com.fasterxml.jackson.datatype.jdk8.Jdk8Module", "jackson-datatype-jsr310", "jackson-module-parameter-names" ],
   "serialization" : {
     "FAIL_ON_EMPTY_BEANS" : true,
     "WRITE_DATES_AS_TIMESTAMPS" : true,
