@@ -82,8 +82,7 @@ jacocoTestReport {
 
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
-    // Golden-file baselines (src/test/resources/golden): GOLDEN_UPDATE=true rewrites them. Declared as an
-    // input so Gradle does not report the test task UP-TO-DATE when only this variable changes.
+    // Golden-file baselines (src/test/resources/golden): GOLDEN_UPDATE=true rewrites them.
     inputs.property('goldenUpdate', providers.environmentVariable('GOLDEN_UPDATE').orElse('false'))
 
     testLogging {
@@ -184,74 +183,74 @@ dependencies {
     implementation platform("org.springframework.cloud:spring-cloud-dependencies:${versions.springCloud}")
     implementation platform("com.fasterxml.jackson:jackson-bom:${versions.jackson2}")
 
-    api group: 'com.google.guava', name: 'guava', version: '33.7.2-jre'
-    api group: 'org.apache.commons', name: 'commons-lang3'
+    api("com.google.guava:guava:33.7.2-jre")
+    api("org.apache.commons:commons-lang3")
 
-    implementation group: 'org.springframework.boot', name: 'spring-boot'
-    implementation group: 'org.springframework.boot', name: 'spring-boot-autoconfigure'
-    implementation group: 'org.springframework.boot', name: 'spring-boot-starter-validation'
-    implementation group: 'org.springframework', name: 'spring-web'
+    implementation("org.springframework.boot:spring-boot")
+    implementation("org.springframework.boot:spring-boot-autoconfigure")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework:spring-web")
 
-    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-core'
-    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind'
-    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-annotations'
-    implementation group: 'com.fasterxml.jackson.datatype', name: 'jackson-datatype-jsr310'
-    implementation group: 'com.fasterxml.jackson.datatype', name: 'jackson-datatype-jdk8'
-    implementation group: 'com.fasterxml.jackson.dataformat', name: 'jackson-dataformat-csv'
+    implementation("com.fasterxml.jackson.core:jackson-core")
+    implementation("com.fasterxml.jackson.core:jackson-databind")
+    implementation("com.fasterxml.jackson.core:jackson-annotations")
+    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
+    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jdk8")
+    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-csv")
 
-    implementation group: 'com.googlecode.json-simple', name: 'json-simple', version: '1.1.1', {
+    implementation("com.googlecode.json-simple:json-simple:1.1.1") {
         exclude group: 'junit', module: 'junit'
     }
-    implementation group: 'org.json', name: 'json', version: '20250517'
+    implementation("org.json:json:20250517")
 
-    implementation group: 'org.elasticsearch', name: 'elasticsearch', version: versions.elasticsearch
+    implementation("org.elasticsearch:elasticsearch:${versions.elasticsearch}")
 
-    implementation group: 'org.springframework.retry', name: 'spring-retry', version: versions.springRetry
-    implementation group: 'org.springframework.cloud', name: 'spring-cloud-starter-openfeign'
+    implementation("org.springframework.retry:spring-retry:${versions.springRetry}")
+    implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
 
     // HMCTS clients: Boot 4 lines. ccd-client stays on 5.x (Jackson 2); 6.x is Jackson 3.
-    implementation group: 'com.github.hmcts', name: 'core-case-data-store-client', version: '5.4.0'
-    implementation group: 'com.github.hmcts', name: 'service-auth-provider-java-client', version: '6.1.2'
-    implementation group: 'com.github.hmcts', name: 'idam-java-client', version: '4.0.0'
+    implementation("com.github.hmcts:core-case-data-store-client:5.4.0")
+    implementation("com.github.hmcts:service-auth-provider-java-client:6.1.2")
+    implementation("com.github.hmcts:idam-java-client:4.0.0")
 
-    implementation group: 'org.apache.poi', name: 'poi-ooxml', version: '5.5.1'
-    implementation group: 'com.googlecode.libphonenumber', name: 'libphonenumber', version: '8.13.55'
-    implementation group: 'com.opencsv', name: 'opencsv', version: '5.12.0', {
+    implementation("org.apache.poi:poi-ooxml:5.5.1")
+    implementation("com.googlecode.libphonenumber:libphonenumber:8.13.55")
+    implementation("com.opencsv:opencsv:5.12.0") {
         exclude group: 'commons-collections', module: 'commons-collections'
     }
-    implementation group: 'org.apache.commons', name: 'commons-text', version: '1.14.0'
-    implementation group: 'commons-io', name: 'commons-io', version: '2.22.0'
-    implementation group: 'com.networknt', name: 'json-schema-validator', version: '1.5.8'
-    implementation group: 'jakarta.annotation', name: 'jakarta.annotation-api'
+    implementation("org.apache.commons:commons-text:1.14.0")
+    implementation("commons-io:commons-io:2.22.0")
+    implementation("com.networknt:json-schema-validator:1.5.8")
+    implementation("jakarta.annotation:jakarta.annotation-api")
 
-    compileOnly group: 'org.projectlombok', name: 'lombok', version: versions.lombok
-    annotationProcessor group: 'org.projectlombok', name: 'lombok', version: versions.lombok
-    testCompileOnly group: 'org.projectlombok', name: 'lombok', version: versions.lombok
-    testAnnotationProcessor group: 'org.projectlombok', name: 'lombok', version: versions.lombok
+    compileOnly("org.projectlombok:lombok:${versions.lombok}")
+    annotationProcessor("org.projectlombok:lombok:${versions.lombok}")
+    testCompileOnly("org.projectlombok:lombok:${versions.lombok}")
+    testAnnotationProcessor("org.projectlombok:lombok:${versions.lombok}")
 
-    testImplementation group: 'org.springframework.boot', name: 'spring-boot-starter-test'
-    testImplementation group: 'org.springframework.boot', name: 'spring-boot-starter-aspectj'
-    testImplementation group: 'org.junit.jupiter', name: 'junit-jupiter'
-    testRuntimeOnly group: 'org.junit.platform', name: 'junit-platform-launcher'
-    testImplementation group: 'org.mockito', name: 'mockito-core'
-    testImplementation group: 'org.assertj', name: 'assertj-core'
-    testImplementation group: 'org.skyscreamer', name: 'jsonassert', version: '1.5.3'
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-aspectj")
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("org.mockito:mockito-core")
+    testImplementation("org.assertj:assertj-core")
+    testImplementation("org.skyscreamer:jsonassert:1.5.3")
 
     constraints {
         // CVE-2023-24998
-        implementation group: 'commons-fileupload', name: 'commons-fileupload', version: '1.6.0'
+        implementation("commons-fileupload:commons-fileupload:1.6.0")
 
         // CVE-2024-25710
-        implementation group: 'org.apache.commons', name: 'commons-compress', version: '1.28.0'
+        implementation("org.apache.commons:commons-compress:1.28.0")
 
         // CVE-2025-48924
-        checkstyle group: 'org.apache.commons', name: 'commons-lang3', version: '3.18.0'
+        checkstyle("org.apache.commons:commons-lang3:3.18.0")
 
         // CVE-2025-67030
-        checkstyle group: 'org.codehaus.plexus', name: 'plexus-utils', version: '4.0.3'
+        checkstyle("org.codehaus.plexus:plexus-utils:4.0.3")
 
         // CVE-2025-68161
-        implementation group: 'org.apache.logging.log4j', name: 'log4j-api', version: '2.26.1'
-        implementation group: 'org.apache.logging.log4j', name: 'log4j-core', version: '2.26.1'
+        implementation("org.apache.logging.log4j:log4j-api:2.26.1")
+        implementation("org.apache.logging.log4j:log4j-core:2.26.1")
     }
 }
