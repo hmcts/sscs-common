@@ -8,6 +8,7 @@ A shared library for SSCS projects, providing utilities for interacting with CCD
 - [Usage](#usage)
 - [Utility](#utility)
 - [Azure DevOps Artifacts Integration](#Azure-DevOps-Artifacts-Integration)
+- [Upgrading a consumer to 7.x (Spring Boot 4)](#upgrading-a-consumer-to-7x-spring-boot-4)
 
 ## Background
 
@@ -25,7 +26,7 @@ This will create a JAR file in the project's `build/libs` directory with the ver
 
 ```gradle
 dependencies {
-    compile group: 'com.github.hmcts', name: 'sscs-common', version: 'DEV-SNAPSHOT'
+    implementation group: 'com.github.hmcts', name: 'sscs-common', version: 'DEV-SNAPSHOT'
 }
 ```
 
@@ -88,6 +89,39 @@ repositories {
    implementation 'com.github.hmcts:sscs-common:LATEST_TAG'
  }
  ```
+
+## Upgrading a consumer to 7.x (Spring Boot 4)
+
+| Line | Branch | Spring Boot / Cloud | Jackson | HMCTS clients |
+|---|---|---|---|---|
+| 6.x | `master` | 3.5 / 2025.0 | 2 | ccd 5.2, idam 3.1, s2s 5.3 |
+| 7.x | `spring-boot-4` | 4.2 / 2026.0 | **2 only** (2.21.x) | ccd 5.4, idam 4.0, s2s 6.1 |
+
+Changes for both lines are made on `master` and merged forward into `spring-boot-4`; Boot-4-only changes go to `spring-boot-4`.
+
+What a consumer must do when moving to 7.x:
+
+1. **Spring Boot 4.2 / Spring Cloud 2026.0**, Java 21, Gradle 9.
+2. **Stay on Jackson 2.** Add `org.springframework.boot:spring-boot-jackson2` (not `spring-boot-starter-json` /
+   `spring-boot-starter-jackson`, which are Jackson 3 in Boot 4) and set
+   `spring.http.converters.preferred-json-mapper: jackson2`. In Boot 4 the Jackson 2 version property is
+   `jackson-2-bom.version`; `jackson-bom.version` now means Jackson 3.
+3. **Feign:** OpenFeign 5 shares one converter list between encoders and decoders and may contain a Jackson 3
+   converter. Make sure Jackson 2 handles JSON and that `StringHttpMessageConverter` stays ahead of it (String
+   bodies such as CCD search queries must not be quoted). See `FeignJsonConvertersCustomizer` in
+   sscs-ccd-case-migration for a tested example.
+4. **IDAM:** idam-java-client 4.0.0 sends `/o/token` and `/o/userinfo` to `idam.api.url`. To keep using the OIDC
+   host, set `idam.api.url: ${IDAM_OIDC_URL}`.
+5. **Reference data:** set `sscs.reference-data.fail-fast: true` so start-up fails if RPC, venue or AIR data does
+   not load (it uses `jakarta.annotation.PostConstruct`; Spring Framework 7 ignores `javax`).
+6. **Tests:** Boot 4 removed `@MockBean`/`@SpyBean`; use `@MockitoBean`/`@MockitoSpyBean` on test-class fields.
+   It also removed the listener that initialised plain Mockito `@Mock` fields in `SpringExtension` tests: add
+   `@ExtendWith(MockitoExtension.class)` (or `MockitoAnnotations.openMocks`) where those tests have no Spring context.
+   `wiremock-spring-boot` 3.x conflicts with Boot 4's Jetty; use 4.x.
+7. **Removed from sscs-common's dependencies** (unused here; declare them yourself if you need them):
+   `spring-boot-starter-actuator`, `spring-webmvc` (now `spring-web`), `javax.validation`, `javax.annotation`,
+   `nimbus-jose-jwt`, `logstash-logback-encoder`, `java-logging`, `feign-form`, `junidecode`, and explicit
+   `logback`/`snakeyaml` (still provided by Spring Boot). Lombok is now `compileOnly` (no longer a runtime dependency of sscs-common).
 
 ## Updating dependent repositories
 
