@@ -51,7 +51,7 @@ public class SearchCcdCaseServiceSpringTest {
     @Autowired
     private SearchCcdCaseService searchCcdCaseService;
 
-   @MockitoBean
+    @MockitoBean
     private CcdClient ccdClient;
     @MockitoBean
     private CcdRequestDetails ccdRequestDetails;
