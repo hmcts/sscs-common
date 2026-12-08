@@ -20,7 +20,9 @@ public final class MapperFingerprint {
     private MapperFingerprint() {
     }
 
-    /** Module class names that {@code findAndRegisterModules()} would register on this classpath, sorted. */
+    /**
+     * Module class names that {@code findAndRegisterModules()} would register on this classpath, sorted.
+     * */
     public static List<String> discoverableModules() {
         return ObjectMapper.findModules().stream()
             .map(Module::getClass)

@@ -61,7 +61,9 @@ public final class GoldenFiles {
         return CANONICAL;
     }
 
-    /** Compares {@code actual} with {@code golden/<relativePath>}, or writes it when GOLDEN_UPDATE=true. */
+    /**
+     * Compares {@code actual} with {@code golden/<relativePath>}, or writes it when GOLDEN_UPDATE=true.
+     * */
     public static void assertMatchesGolden(String relativePath, String actual) {
         Path file = GOLDEN_DIR.resolve(relativePath);
         try {
