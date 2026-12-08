@@ -116,6 +116,14 @@ publishing {
     publications {
         Main(MavenPublication) {
             from components.java
+            versionMapping {
+                usage('java-api') {
+                    fromResolutionOf('runtimeClasspath')
+                }
+                usage('java-runtime') {
+                    fromResolutionResult()
+                }
+            }
             artifact sourcesJar
             artifact javadocJar
             groupId project.group
