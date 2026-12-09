@@ -1,0 +1,184 @@
+{
+  "findCaseByResponseReceivedStateAndNoDwpFurtherInfoAndLastModifiedDateQuery" : {
+    "query" : {
+      "bool" : {
+        "boost" : 1.0,
+        "must" : [ {
+          "match" : {
+            "state" : {
+              "query" : "responseReceived"
+            }
+          }
+        }, {
+          "match" : {
+            "data.dwpFurtherInfo" : {
+              "query" : "No"
+            }
+          }
+        }, {
+          "match" : {
+            "last_state_modified_date" : {
+              "query" : "2024-01-31"
+            }
+          }
+        } ]
+      }
+    }
+  },
+  "findCaseBySingleField/caseReference" : {
+    "query" : {
+      "bool" : {
+        "boost" : 1.0,
+        "must" : [ {
+          "match" : {
+            "data.caseReference" : {
+              "operator" : "AND",
+              "query" : "SC001\\\\/19\\\\/00365"
+            }
+          }
+        } ]
+      }
+    }
+  },
+  "findCaseBySingleField/specialCharacters" : {
+    "query" : {
+      "bool" : {
+        "boost" : 1.0,
+        "must" : [ {
+          "match" : {
+            "data.appeal.appellant.name.lastName" : {
+              "operator" : "AND",
+              "query" : "O'Brien \\\\\\\"Jr\\\\\\\" \\\\\\\\ Si\\\\u00E2n\\\\n"
+            }
+          }
+        } ]
+      }
+    }
+  },
+  "findCaseByTyaNumberQuery" : {
+    "query" : {
+      "bool" : {
+        "boost" : 1.0,
+        "should" : [ {
+          "match" : {
+            "data.subscriptions.appellantSubscription.tya" : {
+              "query" : "tya123abc"
+            }
+          }
+        }, {
+          "match" : {
+            "data.subscriptions.appointeeSubscription.tya" : {
+              "query" : "tya123abc"
+            }
+          }
+        }, {
+          "match" : {
+            "data.subscriptions.representativeSubscription.tya" : {
+              "query" : "tya123abc"
+            }
+          }
+        }, {
+          "match" : {
+            "data.subscriptions.jointPartySubscription.tya" : {
+              "query" : "tya123abc"
+            }
+          }
+        }, {
+          "match" : {
+            "data.otherParties.value.otherPartySubscription.tya" : {
+              "query" : "tya123abc"
+            }
+          }
+        }, {
+          "match" : {
+            "data.otherParties.value.otherPartyAppointeeSubscription.tya" : {
+              "query" : "tya123abc"
+            }
+          }
+        }, {
+          "match" : {
+            "data.otherParties.value.otherPartyRepresentativeSubscription.tya" : {
+              "query" : "tya123abc"
+            }
+          }
+        } ]
+      }
+    }
+  },
+  "findCaseByTyaNumberQueryWithOtherParty" : {
+    "query" : {
+      "bool" : {
+        "boost" : 1.0,
+        "should" : [ {
+          "match" : {
+            "data.subscriptions.appellantSubscription.tya" : {
+              "query" : "tya123abc"
+            }
+          }
+        }, {
+          "match" : {
+            "data.subscriptions.appointeeSubscription.tya" : {
+              "query" : "tya123abc"
+            }
+          }
+        }, {
+          "match" : {
+            "data.subscriptions.representativeSubscription.tya" : {
+              "query" : "tya123abc"
+            }
+          }
+        }, {
+          "match" : {
+            "data.subscriptions.jointPartySubscription.tya" : {
+              "query" : "tya123abc"
+            }
+          }
+        }, {
+          "match" : {
+            "data.otherParties.value.otherPartySubscription.tya" : {
+              "query" : "tya123abc"
+            }
+          }
+        }, {
+          "match" : {
+            "data.otherParties.value.otherPartyAppointeeSubscription.tya" : {
+              "query" : "tya123abc"
+            }
+          }
+        }, {
+          "match" : {
+            "data.otherParties.value.otherPartyRepresentativeSubscription.tya" : {
+              "query" : "tya123abc"
+            }
+          }
+        } ]
+      }
+    }
+  },
+  "findCcdCaseByNinoAndBenefitTypeAndMrnDateQuery" : {
+    "query" : {
+      "bool" : {
+        "boost" : 1.0,
+        "must" : [ {
+          "match" : {
+            "data.appeal.appellant.identity.nino" : {
+              "query" : "AB123456C"
+            }
+          }
+        }, {
+          "match" : {
+            "data.appeal.benefitType.code" : {
+              "query" : "PIP"
+            }
+          }
+        }, {
+          "match" : {
+            "data.appeal.mrnDetails.mrnDate" : {
+              "query" : "2019-12-01"
+            }
+          }
+        } ]
+      }
+    }
+  }
+}
