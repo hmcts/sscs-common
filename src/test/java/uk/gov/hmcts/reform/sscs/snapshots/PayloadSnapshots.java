@@ -1,4 +1,4 @@
-package uk.gov.hmcts.reform.sscs.golden;
+package uk.gov.hmcts.reform.sscs.snapshots;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.fail;
@@ -14,38 +14,39 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Golden-file comparison for Phase 0 baselines.
+ * Payload-snapshot comparison.
  *
- * <p>Golden files live in {@code src/test/resources/golden/}. A missing or different file fails the test.
- * Run with {@code GOLDEN_UPDATE=true} to (re)write the files from the current behaviour, then review
- * the diff in git. Generate them on the pre-upgrade code (Boot 3) and commit them; after the upgrade
- * the same tests must pass without regenerating.
+ * <p>Snapshot files live in {@code src/test/resources/payload-snapshots/}. A missing or different file fails the test.
+ * Run with {@code SNAPSHOT_UPDATE=true} to rewrite the files from the current behaviour, then review
+ * the diff in git.
  *
  * <p>Uses its own plain Jackson 2 mapper, so it is unaffected by the application's mapper configuration.
  */
-public final class GoldenFiles {
+public final class PayloadSnapshots {
 
-    static final Path GOLDEN_DIR = Path.of("src", "test", "resources", "golden");
+    static final Path SNAPSHOT_DIR = Path.of("src", "test", "resources", "payload-snapshots");
 
     private static final ObjectMapper CANONICAL = new ObjectMapper()
         .enable(SerializationFeature.INDENT_OUTPUT)
         .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS);
 
-    private GoldenFiles() {
+    private PayloadSnapshots() {
     }
 
     public static boolean updateRequested() {
-        return "true".equalsIgnoreCase(System.getenv("GOLDEN_UPDATE"));
+        return "true".equalsIgnoreCase(System.getenv("SNAPSHOT_UPDATE"));
     }
 
-    /** Canonical JSON: object keys sorted recursively, 2-space indent, trailing newline. */
+    /**
+     * Canonical JSON: object keys sorted recursively, 2-space indent, trailing newline.
+     */
     public static String canonical(Object value) {
         try {
             // Convert to plain Maps/Lists first: ORDER_MAP_ENTRIES_BY_KEYS sorts Maps, not ObjectNodes or POJOs.
             Object sortable = CANONICAL.convertValue(value, Object.class);
             return CANONICAL.writeValueAsString(sortable).replace("\r\n", "\n") + "\n";
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Cannot serialise golden value", e);
+            throw new IllegalStateException("Cannot serialise snapshot value", e);
         }
     }
 
@@ -62,10 +63,10 @@ public final class GoldenFiles {
     }
 
     /**
-     * Compares {@code actual} with {@code golden/<relativePath>}, or writes it when GOLDEN_UPDATE=true.
-     * */
-    public static void assertMatchesGolden(String relativePath, String actual) {
-        Path file = GOLDEN_DIR.resolve(relativePath);
+     * Compares {@code actual} with {@code payload-snapshots/<relativePath>}, or writes it when SNAPSHOT_UPDATE=true.
+     */
+    public static void assertMatchesSnapshot(String relativePath, String actual) {
+        Path file = SNAPSHOT_DIR.resolve(relativePath);
         try {
             if (updateRequested()) {
                 Files.createDirectories(file.getParent());
@@ -73,14 +74,14 @@ public final class GoldenFiles {
                 return;
             }
             if (!Files.exists(file)) {
-                fail("Golden file %s is missing. Generate it on the pre-upgrade code with "
-                         + "GOLDEN_UPDATE=true ./gradlew test --tests <TestClass> --rerun, review and commit it.",
+                fail("Snapshot %s is missing. Generate it on the pre-upgrade code with "
+                         + "SNAPSHOT_UPDATE=true ./gradlew test --tests <TestClass> --rerun, review and commit it.",
                      file);
             }
             String expected = Files.readString(file, StandardCharsets.UTF_8).replace("\r\n", "\n");
             assertThat(actual)
-                .as("Behaviour differs from golden file %s. If the change is intended, regenerate with "
-                        + "GOLDEN_UPDATE=true and explain the diff in the PR.", file)
+                .as("Behaviour differs from snapshot %s. If the change is intended, regenerate with "
+                        + "SNAPSHOT_UPDATE=true and explain the diff in the PR.", file)
                 .isEqualTo(expected);
         } catch (IOException e) {
             throw new UncheckedIOException(e);

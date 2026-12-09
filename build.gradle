@@ -82,8 +82,8 @@ jacocoTestReport {
 
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
-    // Golden-file baselines (src/test/resources/golden): GOLDEN_UPDATE=true rewrites them.
-    inputs.property('goldenUpdate', providers.environmentVariable('GOLDEN_UPDATE').orElse('false'))
+    // Payload snapshots (src/test/resources/payload-snapshots): SNAPSHOT_UPDATE=true rewrites them.
+    inputs.property('snapshotUpdate', providers.environmentVariable('SNAPSHOT_UPDATE').orElse('false'))
 
     testLogging {
         exceptionFormat = 'full'
