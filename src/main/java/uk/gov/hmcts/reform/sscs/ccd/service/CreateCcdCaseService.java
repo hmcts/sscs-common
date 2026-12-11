@@ -1,7 +1,6 @@
 package uk.gov.hmcts.reform.sscs.ccd.service;
 
-import static uk.gov.hmcts.reform.sscs.utility.StringUtils.getMaskedNino;
-
+import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.retry.annotation.Retryable;
@@ -34,37 +33,32 @@ public class CreateCcdCaseService {
 
     @Retryable
     public SscsCaseDetails createCase(SscsCaseData caseData, String eventType, String summary, String description, IdamTokens idamTokens) {
-        String nino = getAppellantNino(caseData);
         try {
-            return createCaseInCcd(caseData, eventType, summary, description, idamTokens, nino);
+            return createCaseInCcd(caseData, eventType, summary, description, idamTokens);
         } catch (Exception e) {
 
             throw new CreateCcdCaseException(String.format(
                     "Error found in the case creation or callback process for the ccd case "
-                            + "with SC (%s) and ccdID (%s) and Nino (%s) and Benefit Type (%s) and exception: (%s) ",
-                    caseData.getCaseReference(), caseData.getCcdCaseId(), getMaskedNino(nino),
+                            + "with SC (%s) and ccdID (%s) and Benefit Type (%s) and exception: (%s) ",
+                    caseData.getCaseReference(), caseData.getCcdCaseId(),
                     caseData.getAppeal().getBenefitType().getCode(), e.getMessage()), e);
         }
     }
 
-    private SscsCaseDetails createCaseInCcd(SscsCaseData caseData, String eventType, String summary, String description, IdamTokens idamTokens, String nino) {
+    private SscsCaseDetails createCaseInCcd(SscsCaseData caseData, String eventType, String summary, String description, IdamTokens idamTokens) {
         BenefitType benefitType = caseData.getAppeal() != null ? caseData.getAppeal().getBenefitType() : null;
 
-        log.info("Creating CCD case for Nino {} and benefit type {} with event {}", getMaskedNino(nino), benefitType, eventType);
+        log.info("Creating CCD case for benefit type {} with event {}", Optional.ofNullable(benefitType).map(
+            BenefitType::getCode).orElse(null), eventType);
 
         StartEventResponse startEventResponse = ccdClient.startCaseForCaseworker(idamTokens, eventType);
 
         CaseDataContent caseDataContent = sscsCcdConvertService.getCaseDataContent(caseData, startEventResponse, summary, description);
         CaseDetails caseDetails = ccdClient.submitForCaseworker(idamTokens, caseDataContent);
 
-        log.info("Case created with case id {} for nino {}", caseDetails.getId(), getMaskedNino(nino)); 
+        log.info("Case created with case id {}", caseDetails.getId());
 
         return sscsCcdConvertService.getCaseDetails(caseDetails);
-    }
-
-    private String getAppellantNino(SscsCaseData caseData) {
-        return caseData.getAppeal() != null && caseData.getAppeal().getAppellant() != null && caseData.getAppeal().getAppellant().getIdentity() != null
-                ? caseData.getAppeal().getAppellant().getIdentity().getNino() : null;
     }
 
 }

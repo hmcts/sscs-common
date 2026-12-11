@@ -13,6 +13,7 @@ public final class StringUtils {
         //
     }
 
+    @Deprecated(since = "11/12/2026: Nino should not be logged or written to exceptions.", forRemoval = true)
     public static String getMaskedNino(String nino) {
         return nino == null || nino.isEmpty() ? nino : nino.length() > 4
                 ? MASKED_STRING_VALUE + nino.substring(4) : MASKED_STRING_VALUE;

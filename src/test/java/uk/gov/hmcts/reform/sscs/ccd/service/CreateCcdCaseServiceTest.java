@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.mockito.MockitoAnnotations.openMocks;
-import static uk.gov.hmcts.reform.sscs.utility.StringUtils.getMaskedNino;
 
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.core.read.ListAppender;
@@ -86,16 +85,16 @@ public class CreateCcdCaseServiceTest {
         SscsCaseDetails sscsCaseDetails = createCcdCaseService.createCase(sscsCaseData, "appealCreated", "Summary", "Description", idamTokens);
 
         assertThat(sscsCaseDetails).isNotNull();
-        assertThat(containsLog("Creating CCD case for Nino " + getMaskedNino("AB 22 55 66 B"))).isTrue();
-        assertThat(containsLog("Case created with case id 1 for nino " + getMaskedNino("AB 22 55 66 B"))).isTrue();
+        assertThat(containsLog("Creating CCD case for benefit type PIP with event appealCreated")).isTrue();
+        assertThat(containsLog("Case created with case id 1")).isTrue();
     }
 
     @Test
-    void shouldThrowExceptionAndLogMaskedNinoWhenCaseCreationFails() {
+    void shouldThrowExceptionWhenCaseCreationFails() {
         when(ccdClient.startCaseForCaseworker(idamTokens, "appealCreated")).thenThrow(new RuntimeException("CCD service is down"));
         CreateCcdCaseException exception = assertThrows(CreateCcdCaseException.class, () -> createCcdCaseService.createCase(sscsCaseData, "appealCreated", "Summary", "Description", idamTokens));
         assertThat(exception).hasMessage("Error found in the case creation or callback process for the ccd case with SC" +
-                " (SC068/17/00013) and ccdID (null) and Nino (" + getMaskedNino("AB 22 55 66 B") + ") and " +
+                " (SC068/17/00013) and ccdID (null) and " +
                 "Benefit Type (PIP) and exception: (CCD service is down) ");
     }
 }
